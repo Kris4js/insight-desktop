@@ -1,0 +1,37 @@
+[package]
+name = "insight"
+version = "0.2.0"
+description = "Insight：管理项目任务、从飞书整理待办和问答的桌面端"
+edition = "2024"
+
+[lib]
+name = "insight_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# macos-private-api：毛玻璃侧栏需要透明窗口（因此不能上架 App Store）
+tauri = { version = "2", features = ["macos-private-api"] }
+# 静默更新；用系统自带的 TLS，公司代理的证书也认
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "zip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "net", "process", "rt", "sync", "time"] }
+# 本机 MCP 服务
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+keyring = { version = "3", features = ["apple-native", "windows-native"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

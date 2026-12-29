@@ -1,0 +1,10 @@
+Insight 用到的第三方内容：
+
+- 飞书 CLI（lark-cli）1.0.33，MIT License，Copyright (c) 2026 Lark Technologies Pte. Ltd.
+  https://github.com/larksuite/cli
+  打进 Windows 安装包，许可证全文见 src-tauri/windows/LICENSE-lark-cli。
+- Kubai Icons，MIT License
+  https://github.com/kubai087/kubai-icons
+- 飞书图标的商标归其所有者所有，这里只用来标明消息来源。
+
+其余依赖见 package.json 和 src-tauri/Cargo.toml，各自按其许可证使用。

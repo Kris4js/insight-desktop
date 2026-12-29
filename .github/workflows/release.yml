@@ -1,0 +1,50 @@
+# 推送 v 开头的标签时，在 Windows 上测试、打包，并建一个草稿版本。
+# 草稿不会推给用户：自己装过没问题，再在 GitHub 上点“发布”，已安装的应用才会更新。
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/fetch-lark-cli.mjs
+      - run: node scripts/check-version.mjs
+      - run: pnpm exec tsc --noEmit
+      - run: cargo test --lib
+        working-directory: src-tauri
+      - run: pnpm tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - run: node scripts/make-latest.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: insight-windows
+          path: release-out/*
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem release-out | ForEach-Object FullName) --draft --title "Insight ${{ github.ref_name }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
